@@ -1,5 +1,8 @@
 """Entry for Make.fun bounty: Sincerely Not Sorry: A Housecat's One-Line Apology."""
 
+# Write to both /output/entry.txt (the sealed competition harness path) and
+# output/entry.txt inside the repo (for local inspection and repo-relative runs).
+
 from pathlib import Path
 import re
 
@@ -22,7 +25,9 @@ def validate_apology(text: str) -> str:
     if not (1 <= len(text) <= 200):
         raise ValueError(f"Apology length must be 1 to 200 characters, got {len(text)}.")
     text.encode("utf-8")
-    if not SINGLE_SENTENCE_RE.fullmatch(text):
+    if not text.endswith((".", "!", "?")):
+        raise ValueError("Apology must end with terminal punctuation ('.', '!', or '?').")
+    if not SINGLE_SENTENCE_RE.fullmatch(text) or not text[:-1].strip():
         raise ValueError("Apology must be exactly one sentence ending with '.', '!', or '?'.")
     return text
 
