@@ -1,0 +1,50 @@
+"""Entry for Make.fun bounty: Sincerely Not Sorry: A Housecat's One-Line Apology."""
+
+from pathlib import Path
+import re
+
+APOLOGY = (
+    "I'm sorry my paw knocked your coffee onto the keyboard, "
+    "though you left it right between me and a pigeon that had it coming."
+)
+
+SINGLE_SENTENCE_RE = re.compile(r"^[^.!?]+[.!?]$")
+
+
+def validate_apology(text: str) -> str:
+    """Validate that text is a single UTF-8 sentence of 1 to 200 non-whitespace characters."""
+    if not isinstance(text, str):
+        raise ValueError("Apology must be a string.")
+    if not text.strip():
+        raise ValueError("Apology must not be empty or whitespace only.")
+    if text != text.strip() or "\n" in text or "\r" in text:
+        raise ValueError("Apology must be a single line without leading/trailing whitespace.")
+    if not (1 <= len(text) <= 200):
+        raise ValueError(f"Apology length must be 1 to 200 characters, got {len(text)}.")
+    text.encode("utf-8")
+    if not SINGLE_SENTENCE_RE.fullmatch(text):
+        raise ValueError("Apology must be exactly one sentence ending with '.', '!', or '?'.")
+    return text
+
+
+def write_entry(path: Path, text: str) -> None:
+    """Write the validated apology sentence plus a trailing newline to path."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(f"{text}\n", encoding="utf-8", newline="\n")
+
+
+def main() -> None:
+    sentence = validate_apology(APOLOGY)
+    print(sentence)
+
+    repo_root = Path(__file__).resolve().parent
+    targets = (
+        Path("/output/entry.txt"),
+        repo_root / "output" / "entry.txt",
+    )
+    for target in targets:
+        write_entry(target, sentence)
+
+
+if __name__ == "__main__":
+    main()
