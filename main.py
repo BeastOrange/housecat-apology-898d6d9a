@@ -42,13 +42,15 @@ def main() -> None:
     sentence = validate_apology(APOLOGY)
     print(sentence)
 
+    # Mandatory write for the sealed competition harness.
+    write_entry(Path("/output/entry.txt"), sentence)
+
+    # Best-effort local copy; the grading sandbox mounts the repo read-only.
     repo_root = Path(__file__).resolve().parent
-    targets = (
-        Path("/output/entry.txt"),
-        repo_root / "output" / "entry.txt",
-    )
-    for target in targets:
-        write_entry(target, sentence)
+    try:
+        write_entry(repo_root / "output" / "entry.txt", sentence)
+    except OSError:
+        pass
 
 
 if __name__ == "__main__":
